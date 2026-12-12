@@ -1,0 +1,89 @@
+* { box-sizing: border-box }
+:root {
+    --ink:#1d292a; --paper:#f8f7f2; --red:#a63421; --rule:#d6d5cb;
+    --serif: "Noto Serif TC", "Songti TC", PMingLiU, serif;
+    font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    color:var(--ink); background:var(--paper); color-scheme:light
+}
+body { margin:0 auto; padding:0 clamp(16px,4vw,68px); max-width:1550px }
+[hidden] { display:none !important }
+button,select { color:inherit; cursor:pointer; font:inherit; font-size:14px; border:1px solid #c9cac2; border-radius:5px; padding:8px 13px; background:transparent; min-height:38px }
+select { padding-right:22px; background-color:#fffefa }
+button:disabled { opacity:.35; cursor:default }
+button:hover:not(:disabled) { border-color:var(--red); color:var(--red) }
+button:focus-visible,select:focus-visible,a:focus-visible { outline:2px solid var(--red); outline-offset:3px }
+.page-header,.brand,.font-selector,.selection-panel,.pagination,.passages,.pager { display:flex; align-items:center; gap:12px }
+.page-header { padding:22px 0; justify-content:space-between; border-bottom:1px solid var(--ink); flex-wrap:wrap }
+.seal { background:var(--red); color:#fff; font:24px/1.5 var(--serif); text-align:center; width:36px; border-radius:4px }
+h1 { margin:0; font:600 29px/1 Georgia,serif; letter-spacing:-1px }
+.title { font-size:15px; letter-spacing:.12em; margin-left:5px; border-left:1px solid var(--rule); padding-left:16px }
+label { font-weight:600; font-size:14px }
+#play { color:white; background:var(--ink); border-color:var(--ink); min-width:95px }
+#play:hover { background:#374849 }
+.original-showcase { display:grid; grid-template-columns:1fr 1.55fr .65fr; align-items:center; justify-items:center; margin:4px 0 0; padding:32px 0; gap:24px }
+.expand { font-size:clamp(24px,4vw,58px); line-height:1.35; color:#191f20; font-weight:400 }
+.expand p { margin:0; white-space:nowrap; line-height:1.42 }
+.expand.verti { writing-mode:vertical-rl; text-orientation:upright; font-size:clamp(20px,2.6vw,38px); line-height:1.25 }
+.phrase-line { display:inline-flex; gap:.1em; align-items:center }
+.phrase-line svg { width:1em; height:1em; overflow:visible; flex-shrink:0 }
+.poem-middle { position:relative; text-align:center; width:100%; padding:0 12px; border-inline:1px solid var(--rule) }
+.verses { font:400 clamp(19px,2.14vw,32px)/1.62 Merge,sans-serif; letter-spacing:.03em; font-synthesis:none; -webkit-text-stroke:.36px currentColor }
+.verses p { margin:0 }
+#example { font-size:clamp(14px,1.28vw,19px); line-height:2 }
+.passages { justify-content:center; margin-top:14px; gap:18px }
+.passages button { padding:0 2px 4px; font-size:14px; border:0; border-radius:0; border-bottom:2px solid transparent; min-height:28px; color:#596159 }
+.passages [aria-pressed=true] { border-color:var(--red); font-weight:bold; color:var(--red) }
+#fallback { display:block; font-size:12px; margin:10px auto 0; color:#62584b }
+.selection-panel { border-block:1px solid var(--rule); padding:14px 0; margin-bottom:20px; flex-wrap:wrap }
+#categorySelect { min-width:200px }
+.selection-count, #pageText, .status-panel { font-size:14px; color:#515c5a; font-variant-numeric:tabular-nums }
+.pager { margin-left:auto }
+.pager button { font-size:18px; width:40px; padding:5px }
+.status-panel p { margin:5px 0 }
+.status-panel.error { color:var(--red); padding:12px }
+.svg-gallery { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); border-top:1px solid var(--rule); border-left:1px solid var(--rule); background:#fffefa }
+.svg-card { margin:0; display:grid; align-items:center; justify-items:center; position:relative; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); min-width:0; aspect-ratio:1; width:100%; isolation:isolate }
+.svg-card::before { content:""; position:absolute; inset:9%; z-index:-1; background:linear-gradient(to right,transparent calc(50% - .5px),#efece5 0, #efece5 calc(50% + .5px), transparent 0),linear-gradient(to bottom,transparent calc(50% - .5px),#efece5 0,#efece5 calc(50% + .5px),transparent 0) }
+.svg-card:hover { background:#faf6ec }
+.svg-card figcaption { position:absolute; left:6%; top:5%; color:#757267; font-size:clamp(11px,1.02vw,16px); font-weight:400 }
+.glyph-svg { display:block; overflow:visible; width:78%; aspect-ratio:1; fill:currentColor }
+.pagination { justify-content:center; flex-wrap:wrap; margin:24px 0; gap:6px }
+.page-button { padding:6px 10px; min-width:36px }
+.page-button.active,.page-button.active:hover { background:var(--ink); color:white }
+footer { padding:8px 0 28px; text-align:center; font-size:12px; color:#59615d }
+footer a { color:inherit; text-underline-offset:4px }
+@media(max-width:950px){
+    .page-header { padding:16px 0 }
+    .svg-gallery { grid-template-columns:repeat(6,minmax(0,1fr)) }
+    .original-showcase { gap:12px; grid-template-columns:1fr 1.75fr .65fr }
+    .poem-middle { padding:0 6px }
+    .verses { font-size:18px }
+    .title { font-size:13px; letter-spacing:.03em }
+}
+@media(max-width:760px){
+    .page-header { justify-content:center; gap:18px }
+    .font-selector { width:100%; justify-content:center; gap:9px }
+    .font-selector select { min-width:0; padding-right:5px }
+    .original-showcase { grid-template-columns:1fr auto; padding:18px 0; gap:9px }
+    .poem-middle { grid-row:2; grid-column:1/-1; border-width:0; border-top:1px solid var(--rule); padding:12px 0 0 }
+    .expand { font-size:clamp(29px,8.3vw,44px) }
+    .expand.verti { font-size:clamp(18px,5vw,25px); padding-right:4vw }
+    .passages { margin-top:8px }
+    .verses { font-size:clamp(17px,5.45vw,24px); line-height:1.62 }
+    .svg-gallery { grid-template-columns:repeat(4,minmax(0,1fr)) }
+    .selection-panel { gap:10px; padding:10px 0; margin-bottom:12px }
+    #categorySelect { min-width:0; flex:1 1 auto; max-width:calc(100% - 44px) }
+    .selection-count { width:100%; order:3; font-size:13px }
+    .pager { gap:6px }
+    .pager button { min-height:32px; width:34px }
+    .brand { gap:8px }
+    .title { padding-left:10px }
+    .pagination { gap:4px }
+    .page-button { min-width:30px; padding:5px 7px }
+}
+@media(max-width:510px){
+    .selection-panel { display:grid; grid-template-columns:32px minmax(0,1fr) auto; gap:9px }
+    #categorySelect { grid-column:2/4; max-width:100% }
+    .selection-count { grid-column:1/3; grid-row:2; width:auto; font-size:12px }
+    .pager { grid-column:3; grid-row:2 }
+}

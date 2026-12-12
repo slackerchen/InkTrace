@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="比較硬筆與毛筆的字形，逐筆觀看五份稿紙中的 1,693 組手寫字。">
+    <title>InkTrace · 手寫字體變形展示</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./css/style.css">
+    <script defer src="./js/vendor/gsap.min.js"></script>
+    <script defer src="./js/vendor/MorphSVGPlugin.min.js"></script>
+    <script defer src="./data/showcase.js"></script>
+    <script src="./config.js"></script>
+</head>
+<body>
+    <header class="page-header">
+        <div class="brand"><span class="seal" aria-hidden="true">墨</span><h1>InkTrace</h1><span class="title">手寫字體變形展示</span></div>
+        <div class="font-selector">
+            <label for="fontSelect">試排字型</label>
+            <select id="fontSelect">
+                <option value="Merge">毛筆・潦草</option>
+                <option value="Afont115598093">硬筆・工整</option>
+            </select>
+            <button id="play" type="button">暫停變形</button>
+        </div>
+    </header>
+    <section class="original-showcase" aria-label="原始文字展示">
+
+        <div class="expand" id="phraseHorizontal">
+            <p><span class="phrase-line" data-phrase="去南湖會經過">去南湖會經過</span></p>
+            <p><span class="phrase-line" data-phrase="三國一帶">三國一帶</span></p>
+        </div>
+
+        <div class="poem-middle">
+            <div class="verses" id="poem"><p>天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。</p><p>寒來暑往，秋收冬藏。閏餘成歲，律呂調陽。</p><p>雲騰致雨，露結為霜。金生麗水，玉出崑岡。</p><p>劍號巨闕，珠稱夜光。果珍李柰，菜重芥薑。</p></div>
+            <div class="verses" id="example" hidden><p>漢皇重色思傾國，御宇多年求不得。楊家有女初長成，養在深閨人未識。</p><p>天生麗質難自棄，一朝選在君王側。回眸一笑百媚生，六宮粉黛無顏色。</p><p>春寒賜浴華清池，溫泉水滑洗凝脂。侍兒扶起嬌無力，始是新承恩澤時。</p><p>雲鬢花顏金步搖，芙蓉帳暖度春宵。春宵苦短日高起，從此君王不早朝。</p></div>
+            <div class="passages" role="group" aria-label="選擇試排文字">
+                <button type="button" data-text="poem" aria-pressed="true">千字文</button>
+                <button type="button" data-text="example" aria-pressed="false">長恨歌</button>
+            </div>
+            <small id="fallback" hidden>這段有 30 個字不在手寫字表內，會以系統字型顯示。</small>
+        </div>
+        <div class="expand verti" id="phraseVertical">
+            <p><span class="phrase-line" data-phrase="去南湖會經過">去南湖會經過</span></p>
+            <p><span class="phrase-line" data-phrase="三國一帶">三國一帶</span></p>
+        </div>
+        
+    </section>
+    <section class="selection-panel" aria-label="選擇稿紙及頁碼">
+        <label for="categorySelect">稿紙</label>
+        <select id="categorySelect" disabled></select>
+        <span id="selectionCount" class="selection-count"></span>
+        <div class="pager">
+            <button type="button" id="prev" aria-label="上一頁">←</button>
+            <span id="pageText"></span>
+            <button type="button" id="next" aria-label="下一頁">→</button>
+        </div>
+    </section>
+    <section class="status-panel" aria-live="polite">
+        <p id="statusText">正在載入手寫字…</p>
+        <p id="statusDetail" class="status-detail"></p>
+    </section>
+    <main id="gallery" class="svg-gallery" aria-label="逐筆字形變化"></main>
+    <footer>InkTrace　／　硬筆與毛筆書法　 · 　<a href="https://github.com/selinaphantom/Morphing" rel="noreferrer">Morphing 原始專案</a></footer>
+    <script defer src="./js/script.js"></script>
+</body>
+</html>
