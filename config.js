@@ -1,7 +1,12 @@
 window.FONT_DATA_CONFIG = {
-    papers: [["千字文",1000],["英文數字",265],["注音符號",42],["平假名、片假名",205],["其他",181]],
-    neatFont: "Afont115598093",
-    itemsPerCategory: 100,
+    owner: "",
+    repo: "",
+    branch: "main",
+    datasetPath: "font_dataset",
+    neatFolder: "工整",
+    roughFolder: "潦草",
+    fontPath: "fonts",
+    itemsPerCategory: 56,
     columns: 8,
     showcaseLines: ["去南湖會經過", "三國一帶"]
 };
