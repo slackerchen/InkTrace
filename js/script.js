@@ -446,6 +446,15 @@
         mountForMeasurement(svg);
         try {
             const paths = getMorphablePaths(svg);
+            // 測試
+            // console.log("SVG 檢查：", {
+            //     viewBox: svg.getAttribute("viewBox"),
+            //     pathCount: paths.length,
+            //     pathD: paths[0]?.getAttribute("d")?.length,
+            //     fill: paths[0] ? getComputedStyle(paths[0]).fill : null,
+            //     bbox: paths[0]?.getBBox()
+            // });
+            // 測試
             if (!paths.length) throw new Error("SVG 中找不到可變形的圖形路徑。");
             const rootScreenMatrix = svg.getScreenCTM();
             if (!rootScreenMatrix) throw new Error("瀏覽器無法計算 SVG 座標，請確認 SVG 有有效的 viewBox。");
@@ -467,7 +476,7 @@
                     const value = computed.getPropertyValue(property);
                     if (value) styles[property] = value;
                 }
-                return { path, points, styles, closed: /[zZ]\s*$/.test(path.getAttribute("d") || "") };
+                return {path,points,styles,sampleSpacing: length / sampleCount,closed: /[zZ]\s*$/.test(path.getAttribute("d") || "")};
             }).filter(Boolean);
 
             if (!pathRecords.length) throw new Error("SVG 路徑沒有可計算的筆畫長度。");
@@ -519,14 +528,27 @@
                     x: point.x * finalScale + offsetX,
                     y: point.y * finalScale + offsetY
                 }));
-                const commands = [];
-                let previous = null;
-                const gapThreshold = Math.max(9, Math.hypot(boxWidth, boxHeight) / 45 * scale);
-                for (const point of points) {
-                    const separated = previous && Math.hypot(point.x - previous.x, point.y - previous.y) > gapThreshold;
-                    commands.push(`${!previous || separated ? "M" : "L"} ${point.x.toFixed(3)} ${point.y.toFixed(3)}`);
-                    previous = point;
-                }
+            const commands = [];
+            let previous = null;
+            
+            const gapThreshold = Math.max(9,record.sampleSpacing * finalScale * 2.5);
+            
+            for (const point of points) {
+                const distance = previous
+                    ? Math.hypot(
+                        point.x - previous.x,
+                        point.y - previous.y
+                    )
+                    : 0;
+            
+                const separated = previous && distance > gapThreshold;
+            
+                commands.push(
+                    `${!previous || separated ? "M" : "L"} ${point.x.toFixed(3)} ${point.y.toFixed(3)}`
+                );
+            
+                previous = point;
+            }
                 if (record.closed && points.length > 2) commands.push("Z");
                 const normalizedPath = document.createElementNS(SVG_NS, "path");
                 normalizedPath.setAttribute("d", commands.join(" "));
