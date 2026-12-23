@@ -59,7 +59,45 @@
     }
 
 
+    // 檔案清單先讀 repo 裡的 files.json，不必每次開網頁都查 GitHub API（未登入每小時限 60 次，
+    // 同一個網路共用額度）。讀不到 files.json 時才改查 API。
+    // 新增或刪除 SVG、字型後要更新 files.json；直接刪掉它也可以，網頁會自動改查 API。
+    async function getSavedFileList() {
+        try {
+            const response = await fetch("./files.json", { cache: "no-cache" });
+            const files = response.ok ? await response.json() : null;
+            return Array.isArray(files) && files.length ? files : null;
+        } catch {
+            return null;
+        }
+    }
+
     async function getRepositoryFiles() {
+        const allFiles = await getSavedFileList() || await fetchFileListFromApi();
+
+        const paths = allFiles.filter(path =>
+            path.toLowerCase().endsWith(".svg")
+        );
+
+        const fontFolder = (config.fontPath || "fonts").replace(/\/+$/, "");
+
+        const fontPaths = allFiles.filter(path =>
+            path.startsWith(fontFolder + "/") &&
+            /\.(ttf|otf|woff2?)$/i.test(path)
+        );
+
+        console.log("找到 SVG 數量：", paths.length);
+
+        if (paths.length === 0) {
+            throw new Error(
+                "Repository 中找不到 SVG，請確認 font_dataset 資料夾位置。"
+            );
+        }
+
+        return { paths, fontPaths };
+    }
+
+    async function fetchFileListFromApi() {
         const { owner, repo } = getRepositoryInfo();
         const branch = config.branch || "main";
     
@@ -101,31 +139,9 @@
                 throw new Error("GitHub 回傳的檔案清單不完整。");
             }
     
-            const allFiles = (data.tree || [])
+            return (data.tree || [])
                 .filter(item => item.type === "blob")
                 .map(item => item.path);
-            
-            const paths = allFiles.filter(path =>
-                path.toLowerCase().endsWith(".svg")
-            );
-            
-            const fontFolder = (config.fontPath || "fonts").replace(/\/+$/, "");
-            
-            const fontPaths = allFiles.filter(path =>
-                path.startsWith(fontFolder + "/") &&
-                /\.(ttf|otf|woff2?)$/i.test(path)
-            );
-    
-            console.log("GitHub 找到 SVG 數量：", paths.length);
-            console.log("SVG 範例：", paths.slice(0, 10));
-    
-            if (paths.length === 0) {
-                throw new Error(
-                    "Repository 中找不到 SVG，請確認 font_dataset 資料夾位置。"
-                );
-            }
-    
-            return { paths, fontPaths };
     
         } catch (error) {
             if (error.name === "TimeoutError" || error.name === "AbortError") {
