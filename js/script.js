@@ -442,7 +442,37 @@
         "stroke-opacity", "opacity", "clip-rule", "vector-effect", "paint-order"
     ];
 
-    function normalizeSvgForMorph(svg,enlarge = 1) {
+    // 手寫感（只影響顯示，font_dataset 的 SVG 不變）：橫畫微微上揚、筆畫輕微抖動，
+    // 每個字的角度、大小、位置、下筆輕重略有不同。用字當亂數種子，同一個字每次都一樣，
+    // 工整與潦草也套用同一組變化，變形過程才會連貫。
+    function createPen(char) {
+        let seed = [...char].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) % 2147483647, 7);
+        const random = () => (seed = (seed * 48271 + 11) % 2147483647) / 2147483647;
+        const between = (min, max) => min + (max - min) * random();
+        random(); random();
+
+        const middle = NORMALIZED_SIZE / 2;
+        const angle = between(-3, 3) * Math.PI / 180;
+        const slant = between(0.04, 0.09);
+        const scaleX = between(0.94, 1.03), scaleY = between(0.94, 1.03);
+        const shiftX = between(-6, 6), shiftY = between(-6, 6);
+        const [a, b, c, d] = Array.from({ length: 4 }, () => between(0, Math.PI * 2));
+
+        return {
+            weight: between(1, 4.5),
+            move({ x, y }) {
+                const px = (x + 5 * Math.sin(y / 46 + x / 90 + a) + 1.6 * Math.sin(y / 17 + b) - middle) * scaleX;
+                const py = (y + 5 * Math.sin(x / 46 + y / 90 + c) + 1.6 * Math.sin(x / 17 + d) - middle) * scaleY - px * slant;
+                return {
+                    x: px * Math.cos(angle) - py * Math.sin(angle) + middle + shiftX,
+                    y: px * Math.sin(angle) + py * Math.cos(angle) + middle + shiftY
+                };
+            }
+        };
+    }
+
+    function normalizeSvgForMorph(svg, enlarge = 1, char = "") {
+        const pen = createPen(char);
         mountForMeasurement(svg);
         try {
             const paths = getMorphablePaths(svg);
@@ -524,7 +554,7 @@
             }
 
             for (const record of pathRecords) {
-                const points = record.points.map(point => ({
+                const points = record.points.map(point => pen.move({
                     x: point.x * finalScale + offsetX,
                     y: point.y * finalScale + offsetY
                 }));
@@ -557,6 +587,11 @@
                         ? scaleStrokeMetric(value)
                         : value;
                     normalizedPath.setAttribute(property, adjusted);
+                }
+                if (record.styles.stroke === "none") {
+                    normalizedPath.setAttribute("stroke", record.styles.fill);
+                    normalizedPath.setAttribute("stroke-width", pen.weight.toFixed(2));
+                    normalizedPath.setAttribute("stroke-linejoin", "round");
                 }
                 normalizedSvg.append(normalizedPath);
             }
@@ -607,8 +642,8 @@
                         loadSvg(roughEntry.path)
                     ]);
 
-                    const neatSvg = normalizeSvgForMorph(rawNeatSvg, 1);
-                    const roughSvg = normalizeSvgForMorph(rawRoughSvg, 1.5);
+                    const neatSvg = normalizeSvgForMorph(rawNeatSvg, 1, char);
+                    const roughSvg = normalizeSvgForMorph(rawRoughSvg, 1.5, char);
 
                     const sourcePaths = [...neatSvg.querySelectorAll("path")];
                     const targetPaths = [...roughSvg.querySelectorAll("path")];
@@ -793,8 +828,8 @@
                             loadSvg(pair.target)
                         ]);
     
-                        const sourceSvg = normalizeSvgForMorph(rawSourceSvg, 1);
-                        const targetSvg = normalizeSvgForMorph(rawTargetSvg, 1.5);
+                        const sourceSvg = normalizeSvgForMorph(rawSourceSvg, 1, pair.label);
+                        const targetSvg = normalizeSvgForMorph(rawTargetSvg, 1.5, pair.label);
     
                         createCard(pair, sourceSvg, targetSvg);
                     })
