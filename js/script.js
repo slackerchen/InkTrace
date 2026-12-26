@@ -380,7 +380,74 @@
     
         select.addEventListener("change", () => {
             applySelectedFont(select.value);
+            renderPoem(select.value);
         });
+    }
+
+    // 中間的詩：依選的字型（config.fontSides）畫出 font_dataset 裡對應的 SVG，內容才會和 repo 一致。
+    // repo 沒有的字維持文字顯示；fontSides 沒列到的字型照原本的方式套用字型。
+    let poemRender = 0;
+
+    function findGlyphPath(char, side) {
+        if (side === config.roughFolder) return roughGlyphsByLabel.get(char)?.[0]?.path;
+        for (const category of pairedByCategory.keys()) {
+            const path = neatGlyphsByLabel.get(`${category}/${char}`);
+            if (path) return path;
+        }
+        return undefined;
+    }
+
+    async function createPoemGlyph(char, side) {
+        const path = findGlyphPath(char, side);
+        if (!path) return document.createTextNode(char);
+        try {
+            const svg = await loadSvg(path);
+            svg.setAttribute("class", "poem-glyph");
+            svg.setAttribute("role", "img");
+            svg.setAttribute("aria-label", char);
+            svg.removeAttribute("width");
+            svg.removeAttribute("height");
+            // 標點留在字格裡原本的位置；其他字放大到差不多一個字寬
+            let viewBox = [0, 0, 300, 300];
+            if (!/\p{P}/u.test(char)) {
+                mountForMeasurement(svg);
+                const box = svg.getBBox();
+                unmountAfterMeasurement(svg);
+                const size = Math.max(box.width, box.height, 1) / 0.9;
+                viewBox = [box.x + (box.width - size) / 2, box.y + (box.height - size) / 2, size, size];
+            }
+            svg.setAttribute("viewBox", viewBox.join(" "));
+            return svg;
+        } catch (error) {
+            console.warn(`詩的「${char}」載入失敗，改用文字顯示`, error);
+            return document.createTextNode(char);
+        }
+    }
+
+    async function renderPoem(fontName) {
+        const render = ++poemRender;
+        const side = config.fontSides?.[fontName];
+        await Promise.all([...document.querySelectorAll(".poem-middle p")].map(async line => {
+            line.dataset.text ||= line.textContent;
+            if (!side) {
+                line.textContent = line.dataset.text;
+                return;
+            }
+            const chars = [...line.dataset.text];
+            const glyphs = await Promise.all(chars.map(char => createPoemGlyph(char, side)));
+            if (render !== poemRender) return;
+            const cells = [];
+            glyphs.forEach((glyph, index) => {
+                // 標點和前一個字放在同一格，換行時才不會跑到行首
+                if (!cells.length || !/\p{P}/u.test(chars[index])) {
+                    const cell = document.createElement("span");
+                    cell.className = "poem-cell";
+                    cells.push(cell);
+                }
+                cells.at(-1).append(glyph);
+            });
+            line.replaceChildren(...cells);
+        }));
     }
     
     
@@ -857,6 +924,7 @@
         await initFontSelector(fontPaths);
         
         pairedByCategory = buildPairs(paths);
+        renderPoem(document.getElementById("fontSelect")?.value);
             populateCategorySelect();
             setStatus(`找到 ${pairedByCategory.size} 種字體種類，正在載入展示內容…`);
             await loadSelectedCategory();
